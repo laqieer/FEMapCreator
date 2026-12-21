@@ -153,25 +153,34 @@ internal sealed class Experimental_Tile_Model
     return this._candidate_by_canonical.TryGetValue(canonical, out candidate);
   }
 
-  internal bool terrain_allows_candidate(int candidate, int terrain)
+  internal bool terrain_allows_candidate(
+    int candidate,
+    int terrain,
+    IReadOnlyDictionary<int, int[]> terrain_groups = null)
   {
-    return this.aliases_for_terrain(candidate, terrain).Length > 0;
+    return this.aliases_for_terrain(candidate, terrain, terrain_groups).Length > 0;
   }
 
-  internal int terrain_candidate_count(int terrain)
+  internal int terrain_candidate_count(
+    int terrain,
+    IReadOnlyDictionary<int, int[]> terrain_groups = null)
   {
     int count = 0;
     for (int candidate = 0; candidate < this.Candidate_Count; ++candidate)
     {
-      if (this.terrain_allows_candidate(candidate, terrain))
+      if (this.terrain_allows_candidate(candidate, terrain, terrain_groups))
         ++count;
     }
     return count;
   }
 
-  internal short pick_alias(int candidate, int terrain, Random random)
+  internal short pick_alias(
+    int candidate,
+    int terrain,
+    Random random,
+    IReadOnlyDictionary<int, int[]> terrain_groups = null)
   {
-    short[] aliases = this.aliases_for_terrain(candidate, terrain);
+    short[] aliases = this.aliases_for_terrain(candidate, terrain, terrain_groups);
     if (aliases.Length == 0)
       throw new InvalidOperationException($"Candidate {candidate} has no alias compatible with terrain {terrain}.");
     return aliases[random.Next(aliases.Length)];
@@ -185,18 +194,16 @@ internal sealed class Experimental_Tile_Model
     return count;
   }
 
-  private short[] aliases_for_terrain(int candidate, int terrain)
+  private short[] aliases_for_terrain(
+    int candidate,
+    int terrain,
+    IReadOnlyDictionary<int, int[]> terrain_groups = null)
   {
     short[] aliases = this._aliases_by_candidate[candidate];
     if (terrain == 0 || this._terrain_tileset == null)
       return aliases;
     return aliases.Where(alias =>
-    {
-      if (alias < 0 || alias >= this._terrain_tileset.Terrain_Tags.Count)
-        return false;
-      int tag = this._terrain_tileset.Terrain_Tags[alias];
-      return terrain > 0 ? tag == terrain : tag != -terrain;
-    }).ToArray();
+      Terrain_Constraint_Matcher.matches(this._terrain_tileset, alias, terrain, terrain_groups)).ToArray();
   }
 
   private short canonicalize(short tile)

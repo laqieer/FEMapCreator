@@ -161,7 +161,7 @@ public sealed class Map_Edit_Engine
         terrain[x, y] = state.Terrain[x, y];
       }
     }
-    return new Map_State(tiles, drawn, locked, terrain);
+    return new Map_State(tiles, drawn, locked, terrain, state.Terrain_Groups);
   }
 
   public bool clear_locks(Map_State state)
@@ -318,6 +318,7 @@ public sealed class Map_Edit_Engine
       (int[,]) state.Tiles.Clone(),
       (bool[,]) state.Drawn.Clone(),
       (bool[,]) state.Locked.Clone(),
-      (int[,]) state.Terrain.Clone());
+      (int[,]) state.Terrain.Clone(),
+      state.Terrain_Groups);
   }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 #nullable disable
 namespace FE_Map_Creator.Generation;
@@ -16,10 +17,16 @@ public sealed class Map_State
   public bool[,] Drawn { get; }
   public bool[,] Locked { get; }
   public int[,] Terrain { get; }
+  public IReadOnlyDictionary<int, int[]> Terrain_Groups { get; }
   public int Width { get; }
   public int Height { get; }
 
-  public Map_State(int[,] tiles, bool[,] drawn, bool[,] locked, int[,] terrain)
+  public Map_State(
+    int[,] tiles,
+    bool[,] drawn,
+    bool[,] locked,
+    int[,] terrain,
+    IReadOnlyDictionary<int, int[]> terrain_groups = null)
   {
     if (tiles == null)
       throw new ArgumentNullException(nameof(tiles));
@@ -43,6 +50,7 @@ public sealed class Map_State
     this.Drawn = drawn;
     this.Locked = locked;
     this.Terrain = terrain;
+    this.Terrain_Groups = terrain_groups;
     this.Width = width;
     this.Height = height;
   }

@@ -293,6 +293,50 @@ public sealed class MapJobSpecTests
   }
 
   [TestMethod]
+  public void ReaderValidatesTerrainGroups()
+  {
+    string directory = create_temp_directory();
+    try
+    {
+      string valid_path = Path.Combine(directory, "valid.json");
+      File.WriteAllText(valid_path,
+        """
+        {
+          "version": 1,
+          "terrainGroups": {
+            "100": [1, 2, 2],
+            "101": [26, 57]
+          }
+        }
+        """);
+      Map_Job_Spec valid = new Map_Job_Spec_Reader().read_job(valid_path);
+      IReadOnlyDictionary<int, int[]> groups = valid.terrain_groups()!;
+      CollectionAssert.AreEqual(new int[] { 1, 2 }, groups[100]);
+      CollectionAssert.AreEqual(new int[] { 26, 57 }, groups[101]);
+
+      Assert.Throws<InvalidOperationException>(() =>
+        new Map_Job_Spec()
+        {
+          TerrainGroups = new Dictionary<string, int[]>() { ["0"] = new int[] { 1 } }
+        }.validate());
+      Assert.Throws<InvalidOperationException>(() =>
+        new Map_Job_Spec()
+        {
+          TerrainGroups = new Dictionary<string, int[]>() { ["100"] = Array.Empty<int>() }
+        }.validate());
+      Assert.Throws<InvalidOperationException>(() =>
+        new Map_Job_Spec()
+        {
+          TerrainGroups = new Dictionary<string, int[]>() { ["100"] = new int[] { -1 } }
+        }.validate());
+    }
+    finally
+    {
+      Directory.Delete(directory, true);
+    }
+  }
+
+  [TestMethod]
   public void JobSpecRoundTripPreservesVersionAndOrientation()
   {
     string directory = create_temp_directory();

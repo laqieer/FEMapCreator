@@ -379,6 +379,7 @@ internal sealed class Hybrid_Map_Generation_Solver
       (int[,]) state.Tiles.Clone(),
       (bool[,]) state.Drawn.Clone(),
       (bool[,]) state.Locked.Clone(),
-      (int[,]) state.Terrain.Clone());
+      (int[,]) state.Terrain.Clone(),
+      state.Terrain_Groups);
   }
 }

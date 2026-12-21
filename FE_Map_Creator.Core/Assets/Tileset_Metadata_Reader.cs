@@ -84,12 +84,14 @@ public sealed class Tileset_Metadata_Reader
   {
     if (string.IsNullOrWhiteSpace(asset_name))
       return null;
+    string normalized = Path.GetFileNameWithoutExtension(asset_name.Trim());
     string[] candidates =
     {
-      Tileset_Asset_Naming.description(asset_name),
-      Tileset_Asset_Naming.name_without_identifier(asset_name),
+      normalized,
       asset_name,
-      Tileset_Asset_Naming.identifier(asset_name),
+      Tileset_Asset_Naming.name_without_identifier(normalized),
+      Tileset_Asset_Naming.identifier(normalized),
+      Tileset_Asset_Naming.description(normalized),
     };
     foreach (string candidate in candidates
       .Where(name => !string.IsNullOrWhiteSpace(name))

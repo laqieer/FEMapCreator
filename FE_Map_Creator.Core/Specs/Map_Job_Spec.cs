@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using FE_Map_Creator.Editing;
 
 #nullable disable
@@ -58,11 +61,14 @@ public sealed class Map_Job_Spec
 
   public int[][] Terrain { get; set; }
 
+  public Dictionary<string, int[]> TerrainGroups { get; set; }
+
   public Map_Edit_Operation[] Edits { get; set; }
 
   public void validate()
   {
     validate_algorithm();
+    _ = this.terrain_groups();
     if (this.ExperimentalSearchNodeLimit.HasValue && this.ExperimentalSearchNodeLimit.Value <= 0)
       throw new InvalidOperationException("ExperimentalSearchNodeLimit must be positive.");
     if (this.ExperimentalRestartCount.HasValue && this.ExperimentalRestartCount.Value <= 0)
@@ -141,6 +147,37 @@ public sealed class Map_Job_Spec
     {
       for (int x = 0; x < width; ++x)
         result[x, y] = this.Terrain[y][x];
+    }
+    return result;
+  }
+
+  public IReadOnlyDictionary<int, int[]> terrain_groups()
+  {
+    if (this.TerrainGroups == null || this.TerrainGroups.Count == 0)
+      return null;
+    Dictionary<int, int[]> result = new Dictionary<int, int[]>(this.TerrainGroups.Count);
+    foreach (KeyValuePair<string, int[]> entry in this.TerrainGroups)
+    {
+      if (!int.TryParse(entry.Key, NumberStyles.Integer, CultureInfo.InvariantCulture, out int id)
+        || id <= 0)
+      {
+        throw new InvalidOperationException(
+          $"TerrainGroups key \"{entry.Key}\" must be a positive integer.");
+      }
+      if (entry.Value == null || entry.Value.Length == 0)
+      {
+        throw new InvalidOperationException(
+          $"TerrainGroups[\"{entry.Key}\"] must contain at least one terrain tag.");
+      }
+      for (int index = 0; index < entry.Value.Length; ++index)
+      {
+        if (entry.Value[index] < 0)
+        {
+          throw new InvalidOperationException(
+            $"TerrainGroups[\"{entry.Key}\"] contains negative terrain tag {entry.Value[index]}.");
+        }
+      }
+      result[id] = entry.Value.Distinct().ToArray();
     }
     return result;
   }

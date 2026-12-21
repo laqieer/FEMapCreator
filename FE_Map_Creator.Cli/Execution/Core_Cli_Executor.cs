@@ -293,7 +293,8 @@ internal sealed class Core_Cli_Executor : ICli_Executor
       resolved.Generation_Data,
       resolved.Terrain_Metadata,
       terrain,
-      Algorithm_Selection.resolve(request.Algorithm, spec?.Algorithm));
+      Algorithm_Selection.resolve(request.Algorithm, spec?.Algorithm),
+      spec?.terrain_groups());
     List<string> validation_errors = new List<string>(result.Errors);
     if (spec?.Locked != null)
     {
@@ -875,7 +876,7 @@ internal sealed class Core_Cli_Executor : ICli_Executor
   {
     if (spec == null)
       return;
-    if (spec.Drawn != null || spec.Locked != null || spec.Terrain != null)
+    if (spec.Drawn != null || spec.Locked != null || spec.Terrain != null || spec.TerrainGroups != null)
     {
       throw new InvalidOperationException(
         "Standalone map edit cannot persist drawn, locked, or terrain matrices because map/mar/tmx store tile values only. " +
