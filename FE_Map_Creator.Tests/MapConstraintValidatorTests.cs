@@ -106,6 +106,49 @@ public sealed class MapConstraintValidatorTests
     Assert.IsFalse(default_result.Is_Valid);
   }
 
+  [TestMethod]
+  public void ValidatesPositiveAndNegativeTerrainGroups()
+  {
+    Tileset_Generation_Data data = create_data();
+    Data_Tileset metadata = new Data_Tileset()
+    {
+      Terrain_Tags = new List<int>() { 0, 26, 57 }
+    };
+    int[,] tiles = new int[2, 1]
+    {
+      { 1 },
+      { 2 }
+    };
+    int[,] terrain = new int[2, 1]
+    {
+      { 100 },
+      { -200 }
+    };
+    Dictionary<int, int[]> groups = new Dictionary<int, int[]>()
+    {
+      { 100, new int[] { 26, 57 } },
+      { 200, new int[] { 1, 26 } }
+    };
+
+    Map_Validation_Result valid = Map_Constraint_Validator.validate(
+      tiles,
+      data,
+      metadata,
+      terrain,
+      terrain_groups: groups);
+    Assert.IsTrue(valid.Is_Valid);
+
+    groups[200] = new int[] { 57 };
+    Map_Validation_Result invalid = Map_Constraint_Validator.validate(
+      tiles,
+      data,
+      metadata,
+      terrain,
+      terrain_groups: groups);
+    Assert.IsFalse(invalid.Is_Valid);
+    Assert.IsTrue(invalid.Errors.Any(error => error.Contains("violates constraint -200")));
+  }
+
   private static Tileset_Generation_Data create_data()
   {
     Tileset_Generation_Data data = new Tileset_Generation_Data(

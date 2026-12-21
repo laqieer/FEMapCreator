@@ -37,7 +37,7 @@ internal static class Map_State_Builder
 
     spec?.validate_constraints(width, height);
     validate_locked_cells_are_drawn(locked, drawn, width, height);
-    return new Map_State(tiles, drawn, locked, terrain);
+    return new Map_State(tiles, drawn, locked, terrain, spec?.terrain_groups());
   }
 
   /// <summary>
@@ -61,7 +61,7 @@ internal static class Map_State_Builder
 
     spec?.validate_constraints(width, height);
     validate_locked_cells_are_drawn(locked, drawn, width, height);
-    return new Map_State(tiles, drawn, locked, terrain);
+    return new Map_State(tiles, drawn, locked, terrain, spec?.terrain_groups());
   }
 
   private static void validate_locked_cells_are_drawn(bool[,] locked, bool[,] drawn, int width, int height)

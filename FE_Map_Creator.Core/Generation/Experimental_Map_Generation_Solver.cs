@@ -232,7 +232,11 @@ internal sealed class Experimental_Map_Generation_Solver
         else
         {
           working.Tiles[cell.X, cell.Y] =
-            this._model.pick_alias(candidate, working.Terrain[cell.X, cell.Y], alias_random);
+            this._model.pick_alias(
+              candidate,
+              working.Terrain[cell.X, cell.Y],
+              alias_random,
+              working.Terrain_Groups);
           working.Drawn[cell.X, cell.Y] = true;
         }
       }
@@ -334,7 +338,7 @@ internal sealed class Experimental_Map_Generation_Solver
     {
       long score = 0;
       foreach (Cell cell in components[component])
-        score += Math.Max(1, this._model.terrain_candidate_count(state.Terrain[cell.X, cell.Y]));
+        score += Math.Max(1, this._model.terrain_candidate_count(state.Terrain[cell.X, cell.Y], state.Terrain_Groups));
       scores[component] = Math.Max(1, score);
     }
     return scores;
@@ -429,9 +433,7 @@ internal sealed class Experimental_Map_Generation_Solver
         int tile = state.Tiles[x, y];
         if (terrain == 0 || tile < 0 || tile >= this._terrain_tileset.Terrain_Tags.Count)
           continue;
-        int tag = this._terrain_tileset.Terrain_Tags[tile];
-        bool incompatible = terrain > 0 ? tag != terrain : tag == -terrain;
-        if (!incompatible)
+        if (Terrain_Constraint_Matcher.matches(this._terrain_tileset, tile, terrain, state.Terrain_Groups))
           continue;
         state.Tiles[x, y] = 0;
         state.Drawn[x, y] = false;
@@ -484,7 +486,8 @@ internal sealed class Experimental_Map_Generation_Solver
       (int[,]) state.Tiles.Clone(),
       (bool[,]) state.Drawn.Clone(),
       (bool[,]) state.Locked.Clone(),
-      (int[,]) state.Terrain.Clone());
+      (int[,]) state.Terrain.Clone(),
+      state.Terrain_Groups);
   }
 
   private enum Search_Mode
@@ -645,7 +648,10 @@ internal sealed class Experimental_Map_Generation_Solver
         ulong[] domain = new ulong[this._model.Word_Count];
         for (int candidate = 0; candidate < this._model.Candidate_Count; ++candidate)
         {
-          if (!this._model.terrain_allows_candidate(candidate, this._state.Terrain[cell.X, cell.Y]))
+          if (!this._model.terrain_allows_candidate(
+            candidate,
+            this._state.Terrain[cell.X, cell.Y],
+            this._state.Terrain_Groups))
             continue;
           domain[candidate / 64] |= 1UL << (candidate % 64);
           ++this._domain_counts[variable];

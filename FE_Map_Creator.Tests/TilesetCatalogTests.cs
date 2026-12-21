@@ -146,9 +146,23 @@ public sealed class TilesetCatalogTests
     Dictionary<int, FEXNA_Library.Data_Tileset> tilesets = reader.read(stream);
     FEXNA_Library.Data_Tileset fields =
       reader.find_for_asset_name(tilesets, "FE6 - Fields - 01020304");
+    FEXNA_Library.Data_Tileset fe8_fields =
+      reader.find_for_asset_name(tilesets, "FE8 - Fields - 01000203");
+    FEXNA_Library.Data_Tileset fe8_fort =
+      reader.find_for_asset_name(tilesets, "FE8 - Fort - 3c003d3e");
+    FEXNA_Library.Data_Tileset fallback_fields =
+      reader.find_for_asset_name(tilesets, "Custom - Fields - deadbeef");
 
     Assert.IsNotNull(fields);
-    Assert.AreEqual("Fields", fields.Graphic_Name);
+    Assert.AreEqual("FE6 - Fields - 01020304", fields.Graphic_Name);
+    Assert.IsNotNull(fe8_fields);
+    Assert.AreEqual(80, fe8_fields.Id);
+    Assert.AreEqual("FE8 - Fields - 01000203", fe8_fields.Graphic_Name);
+    Assert.IsNotNull(fe8_fort);
+    Assert.AreEqual(84, fe8_fort.Id);
+    Assert.AreEqual("FE8 - Fort - 3c003d3e", fe8_fort.Graphic_Name);
+    Assert.IsNotNull(fallback_fields);
+    Assert.AreEqual("Fields", fallback_fields.Graphic_Name);
     Assert.IsTrue(stream.CanRead);
   }
 

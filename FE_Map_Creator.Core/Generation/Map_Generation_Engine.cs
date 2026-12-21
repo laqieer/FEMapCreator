@@ -256,10 +256,7 @@ public sealed class Map_Generation_Engine
         int tile = state.Tiles[x, y];
         if (this._terrain_tileset.Terrain_Tags.Count <= tile)
           continue;
-        bool incompatible = terrain > 0
-          ? this._terrain_tileset.Terrain_Tags[tile] != terrain
-          : this._terrain_tileset.Terrain_Tags[tile] == -terrain;
-        if (incompatible)
+        if (!Terrain_Constraint_Matcher.matches(this._terrain_tileset, tile, terrain, state.Terrain_Groups))
           state.Tiles[x, y] = 0;
       }
     }
@@ -489,9 +486,13 @@ public sealed class Map_Generation_Engine
     int terrain = state.Terrain[cell.X, cell.Y];
     if (terrain != 0 && this._terrain_tileset != null)
     {
-      List<int> candidates = terrain <= 0
-        ? config.Keys.Where(tile => this._terrain_tileset.Terrain_Tags.Count > tile && this._terrain_tileset.Terrain_Tags[tile] != -terrain).ToList()
-        : config.Keys.Where(tile => this._terrain_tileset.Terrain_Tags.Count > tile && this._terrain_tileset.Terrain_Tags[tile] == terrain).ToList();
+      List<int> candidates = config.Keys
+        .Where(tile => Terrain_Constraint_Matcher.matches(
+          this._terrain_tileset,
+          tile,
+          terrain,
+          state.Terrain_Groups))
+        .ToList();
       if (candidates.Count == 0)
         return false;
       index = candidates[random.Next(candidates.Count)];
@@ -681,9 +682,14 @@ public sealed class Map_Generation_Engine
     if (map_tiles[x, y] == 0 && state.Terrain[x, y] != 0 && drawn[x, y] && this._terrain_tileset != null)
     {
       int terrain = state.Terrain[x, y];
-      return terrain > 0
-        ? new HashSet<short>(Enumerable.Range(0, this._terrain_tileset.Terrain_Tags.Count).Select(i => (short) i).Where(tile => this._terrain_tileset.Terrain_Tags[tile] == terrain))
-        : new HashSet<short>(Enumerable.Range(0, this._terrain_tileset.Terrain_Tags.Count).Select(i => (short) i).Where(tile => this._terrain_tileset.Terrain_Tags[tile] != -terrain));
+      return new HashSet<short>(
+        Enumerable.Range(0, this._terrain_tileset.Terrain_Tags.Count)
+          .Select(i => (short) i)
+          .Where(tile => Terrain_Constraint_Matcher.matches(
+            this._terrain_tileset,
+            tile,
+            terrain,
+            state.Terrain_Groups)));
     }
 
     List<byte> known_dirs = new List<byte>();
@@ -726,9 +732,12 @@ public sealed class Map_Generation_Engine
     if (result.Count > 0 && state.Terrain[x, y] != 0 && this._terrain_tileset != null)
     {
       int terrain = state.Terrain[x, y];
-      result = terrain <= 0
-        ? new HashSet<short>(result.Where(tile => this._terrain_tileset.Terrain_Tags.Count > tile && this._terrain_tileset.Terrain_Tags[tile] != -terrain))
-        : new HashSet<short>(result.Where(tile => this._terrain_tileset.Terrain_Tags.Count > tile && this._terrain_tileset.Terrain_Tags[tile] == terrain));
+      result = new HashSet<short>(
+        result.Where(tile => Terrain_Constraint_Matcher.matches(
+          this._terrain_tileset,
+          tile,
+          terrain,
+          state.Terrain_Groups)));
     }
 
     return result;
