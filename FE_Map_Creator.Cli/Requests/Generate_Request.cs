@@ -38,6 +38,8 @@ internal sealed class Generate_Request
 
   internal bool? Experimental_Enable_Branch_Arc_Consistency { get; init; }
 
+  internal bool? Enable_Visual_Rule_Refinement { get; init; }
+
   internal int? Hybrid_Initial_Halo { get; init; }
 
   internal int? Hybrid_Max_Halo { get; init; }

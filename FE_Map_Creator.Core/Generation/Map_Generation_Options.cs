@@ -41,6 +41,13 @@ public sealed class Map_Generation_Options
   /// </summary>
   public bool Experimental_Enable_Branch_Arc_Consistency { get; init; } = false;
 
+  /// <summary>
+  /// Enables corpus-derived visual harmony rules during search (boundary/emitter shadow
+  /// and halo backing, destructible-obstacle hygiene, stamp-fragment suppression) and a
+  /// deterministic terrain/lock-preserving post-solve visual refinement pass.
+  /// </summary>
+  public bool Enable_Visual_Rule_Refinement { get; init; } = false;
+
   public int Hybrid_Initial_Halo { get; init; } = 1;
 
   public int Hybrid_Max_Halo { get; init; } = 3;

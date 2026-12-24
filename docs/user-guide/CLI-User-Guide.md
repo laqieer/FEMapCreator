@@ -72,7 +72,7 @@ For MAR input, supply `--width`, `--height`, and `--tileset`.
   --seed 12345
 ```
 
-Select an algorithm with `--algorithm experimental`, `hybrid`, or `legacy`.
+Select an algorithm with `--algorithm experimental`, `hybrid`, or `legacy`. Pass `--visual-rule-refinement` (or `"enableVisualRuleRefinement": true` in a spec, overridden when needed by `--no-visual-rule-refinement`) to enable corpus-derived shadow/halo/boundary harmony guidance and terrain-preserving post-solve polish.
 
 ## Repair
 

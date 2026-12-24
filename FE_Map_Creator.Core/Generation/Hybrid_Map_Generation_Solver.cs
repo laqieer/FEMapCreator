@@ -50,6 +50,7 @@ internal sealed class Hybrid_Map_Generation_Solver
       options.Experimental_Nogood_Limit,
       options.Experimental_Enable_Conflict_Learning,
       options.Experimental_Enable_Branch_Arc_Consistency,
+      options.Enable_Visual_Rule_Refinement,
       options.Hybrid_Initial_Halo,
       options.Hybrid_Max_Halo,
       seed,
@@ -89,6 +90,7 @@ internal sealed class Hybrid_Map_Generation_Solver
       options.Experimental_Nogood_Limit,
       options.Experimental_Enable_Conflict_Learning,
       options.Experimental_Enable_Branch_Arc_Consistency,
+      options.Enable_Visual_Rule_Refinement,
       options.Hybrid_Initial_Halo,
       options.Hybrid_Max_Halo,
       seed,
@@ -107,6 +109,7 @@ internal sealed class Hybrid_Map_Generation_Solver
     int nogood_limit,
     bool enable_conflict_learning,
     bool enable_branch_arc_consistency,
+    bool enable_visual_rule_refinement,
     int initial_halo,
     int max_halo,
     int seed,
@@ -173,6 +176,7 @@ internal sealed class Hybrid_Map_Generation_Solver
               Experimental_Nogood_Limit = nogood_limit,
               Experimental_Enable_Conflict_Learning = enable_conflict_learning,
               Experimental_Enable_Branch_Arc_Consistency = enable_branch_arc_consistency,
+              Enable_Visual_Rule_Refinement = enable_visual_rule_refinement,
               Seed = derive_halo_seed(seed, region_index, halo)
             },
             cancellation_token);
@@ -216,6 +220,11 @@ internal sealed class Hybrid_Map_Generation_Solver
     }
 
     cancellation_token.ThrowIfCancellationRequested();
+    if (enable_visual_rule_refinement)
+    {
+      new Visual_Rule_Refiner(this._generation_data, this._terrain_tileset)
+        .refine(working_state, Map_Generation_Algorithm.Experimental_Hybrid, seed, null, cancellation_token);
+    }
     publish(destination, working_state, tile_drawn);
     progress?.Report(destination.Width * destination.Height);
     List<Cell> unresolved_cells = final_unresolved.Values

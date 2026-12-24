@@ -293,6 +293,40 @@ public sealed class MapJobSpecTests
   }
 
   [TestMethod]
+  public void ReaderLoadsVisualRuleRefinementAndDefaultsToNull()
+  {
+    string directory = create_temp_directory();
+    try
+    {
+      string filename = Path.Combine(directory, "job.json");
+      string omitted_filename = Path.Combine(directory, "omitted.json");
+      File.WriteAllText(filename,
+        """
+        {
+          "version": 1,
+          "enableVisualRuleRefinement": true
+        }
+        """);
+      File.WriteAllText(omitted_filename,
+        """
+        {
+          "version": 1
+        }
+        """);
+
+      Map_Job_Spec enabled = new Map_Job_Spec_Reader().read_job(filename);
+      Map_Job_Spec omitted = new Map_Job_Spec_Reader().read_job(omitted_filename);
+
+      Assert.IsTrue(enabled.EnableVisualRuleRefinement);
+      Assert.IsNull(omitted.EnableVisualRuleRefinement);
+    }
+    finally
+    {
+      Directory.Delete(directory, true);
+    }
+  }
+
+  [TestMethod]
   public void ReaderValidatesTerrainGroups()
   {
     string directory = create_temp_directory();

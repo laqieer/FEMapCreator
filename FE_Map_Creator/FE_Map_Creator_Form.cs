@@ -124,6 +124,7 @@ public class FE_Map_Creator_Form : Form
   private ToolStripMenuItem experimentalConstraintSolverToolStripMenuItem;
   private ToolStripMenuItem hybridSolverToolStripMenuItem;
   private ToolStripMenuItem experimentalBranchArcConsistencyToolStripMenuItem;
+  private ToolStripMenuItem visualRuleRefinementToolStripMenuItem;
   private ToolStripSeparator toolStripMenuItem1;
   private ToolStripMenuItem clearTerrainTagsToolStripMenuItem;
   private ToolStripMenuItem convertMapToTerrainTagsToolStripMenuItem;
@@ -1188,7 +1189,8 @@ public class FE_Map_Creator_Form : Form
     int zoom,
     CancellationToken cancellation_token,
     Map_Generation_Algorithm algorithm,
-    bool enable_branch_arc_consistency)
+    bool enable_branch_arc_consistency,
+    bool enable_visual_rule_refinement)
   {
     Map_Generation_Result result = null;
     Exception operation_error = null;
@@ -1202,7 +1204,8 @@ public class FE_Map_Creator_Form : Form
         {
           Algorithm = algorithm,
           Depth = depth,
-          Experimental_Enable_Branch_Arc_Consistency = enable_branch_arc_consistency
+          Experimental_Enable_Branch_Arc_Consistency = enable_branch_arc_consistency,
+          Enable_Visual_Rule_Refinement = enable_visual_rule_refinement
         },
         cancellation_token);
       status = $"Map generation complete{algorithm_status_suffix(result.Algorithm)}. Seed: {result.Seed}.";
@@ -1265,7 +1268,8 @@ public class FE_Map_Creator_Form : Form
     int zoom,
     CancellationToken cancellation_token,
     Map_Generation_Algorithm algorithm,
-    bool enable_branch_arc_consistency)
+    bool enable_branch_arc_consistency,
+    bool enable_visual_rule_refinement)
   {
     Map_Generation_Result result = null;
     Exception operation_error = null;
@@ -1280,7 +1284,8 @@ public class FE_Map_Creator_Form : Form
           Algorithm = algorithm,
           Depth = depth,
           Radius = radius,
-          Experimental_Enable_Branch_Arc_Consistency = enable_branch_arc_consistency
+          Experimental_Enable_Branch_Arc_Consistency = enable_branch_arc_consistency,
+          Enable_Visual_Rule_Refinement = enable_visual_rule_refinement
         },
         cancellation_token);
       status = $"Map repair complete{algorithm_status_suffix(result.Algorithm)}. Seed: {result.Seed}.";
@@ -2917,6 +2922,8 @@ label_27:
       int experimental_zoom = this.Zoom;
       bool enable_branch_arc_consistency =
         this.experimentalBranchArcConsistencyToolStripMenuItem.Checked;
+      bool enable_visual_rule_refinement =
+        this.visualRuleRefinementToolStripMenuItem.Checked;
       Map_State state = this.create_experimental_generation_state(width, height);
       CancellationToken experimental_cancellation = this.start_map_operation(
         algorithm == Map_Generation_Algorithm.Experimental_Hybrid
@@ -2928,7 +2935,8 @@ label_27:
         experimental_zoom,
         experimental_cancellation,
         algorithm,
-        enable_branch_arc_consistency)).Start();
+        enable_branch_arc_consistency,
+        enable_visual_rule_refinement)).Start();
       return;
     }
     this.Text = string.Format("Map Editor - New Map");
@@ -3002,6 +3010,8 @@ label_27:
     {
       bool enable_branch_arc_consistency =
         this.experimentalBranchArcConsistencyToolStripMenuItem.Checked;
+      bool enable_visual_rule_refinement =
+        this.visualRuleRefinementToolStripMenuItem.Checked;
       Map_State state = algorithm == Map_Generation_Algorithm.Experimental_Hybrid
         ? this.create_hybrid_repair_state()
         : this.create_experimental_repair_state();
@@ -3016,7 +3026,8 @@ label_27:
         zoom,
         experimental_cancellation,
         algorithm,
-        enable_branch_arc_consistency)))
+        enable_branch_arc_consistency,
+        enable_visual_rule_refinement)))
       {
         IsBackground = false
       }.Start();
@@ -3293,6 +3304,7 @@ label_27:
     this.experimentalConstraintSolverToolStripMenuItem = new ToolStripMenuItem();
     this.hybridSolverToolStripMenuItem = new ToolStripMenuItem();
     this.experimentalBranchArcConsistencyToolStripMenuItem = new ToolStripMenuItem();
+    this.visualRuleRefinementToolStripMenuItem = new ToolStripMenuItem();
     this.convertMapToTerrainTagsToolStripMenuItem = new ToolStripMenuItem();
     this.copyTerrainTagsImageToolStripMenuItem = new ToolStripMenuItem();
     this.importTerrainTagsFromClipboardImageToolStripMenuItem = new ToolStripMenuItem();
@@ -3684,7 +3696,7 @@ label_27:
     this.clearTerrainTagsToolStripMenuItem.Size = new Size(147, 22);
     this.clearTerrainTagsToolStripMenuItem.Text = "Clear Terrain Tags";
     this.clearTerrainTagsToolStripMenuItem.Click += new EventHandler(this.clearTerrainTagsToolStripMenuItem_Click);
-    this.mapGenerationToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[11]
+    this.mapGenerationToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[12]
     {
       (ToolStripItem) this.prepareTilesetForEditsToolStripMenuItem,
       (ToolStripItem) this.generateMapToolStripMenuItem,
@@ -3692,6 +3704,7 @@ label_27:
       (ToolStripItem) this.experimentalConstraintSolverToolStripMenuItem,
       (ToolStripItem) this.hybridSolverToolStripMenuItem,
       (ToolStripItem) this.experimentalBranchArcConsistencyToolStripMenuItem,
+      (ToolStripItem) this.visualRuleRefinementToolStripMenuItem,
       (ToolStripItem) this.convertMapToTerrainTagsToolStripMenuItem,
       (ToolStripItem) this.copyTerrainTagsImageToolStripMenuItem,
       (ToolStripItem) this.importTerrainTagsFromClipboardImageToolStripMenuItem,
@@ -3738,6 +3751,13 @@ label_27:
     this.experimentalBranchArcConsistencyToolStripMenuItem.Size = new Size((int) byte.MaxValue, 22);
     this.experimentalBranchArcConsistencyToolStripMenuItem.Text = "Experimental Branch Arc Consistency";
     this.experimentalBranchArcConsistencyToolStripMenuItem.ToolTipText = "Propagate unresolved domains to a fixed point during complete-search branches.";
+    this.visualRuleRefinementToolStripMenuItem.CheckOnClick = true;
+    this.visualRuleRefinementToolStripMenuItem.Checked = false;
+    this.visualRuleRefinementToolStripMenuItem.Enabled = true;
+    this.visualRuleRefinementToolStripMenuItem.Name = "visualRuleRefinementToolStripMenuItem";
+    this.visualRuleRefinementToolStripMenuItem.Size = new Size((int) byte.MaxValue, 22);
+    this.visualRuleRefinementToolStripMenuItem.Text = "Visual Rule Refinement";
+    this.visualRuleRefinementToolStripMenuItem.ToolTipText = "Apply corpus-derived visual harmony rules and terrain-preserving post-solve refinement.";
     this.convertMapToTerrainTagsToolStripMenuItem.Name = "convertMapToTerrainTagsToolStripMenuItem";
     this.convertMapToTerrainTagsToolStripMenuItem.Size = new Size((int) byte.MaxValue, 22);
     this.convertMapToTerrainTagsToolStripMenuItem.Text = "Convert Map to Terrain Tags";

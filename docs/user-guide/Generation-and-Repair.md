@@ -35,6 +35,7 @@ The historical generator is fast and useful for comparison, but it can leave unr
 | Nogood limit | Maximum retained learned conflicts |
 | Conflict learning | Enables conflict-directed learning/backjumping |
 | Branch arc consistency | Applies stronger propagation after complete-search assignments |
+| Visual rule refinement | Applies corpus-derived shadow/halo/boundary harmony guidance and terrain-preserving post-solve polish |
 | Hybrid initial/max halo | Starting and maximum hybrid repair-region expansion |
 
 ## Reproducibility

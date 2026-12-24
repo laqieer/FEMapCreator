@@ -90,7 +90,8 @@ public sealed class Map_Generation_Engine
           seed,
           cancellation_token,
           tile_drawn,
-          progress);
+          progress,
+          options.Enable_Visual_Rule_Refinement);
     }
     validate_algorithm(options.Algorithm);
     List<Cell> unresolved_cells = new List<Cell>();
@@ -102,6 +103,11 @@ public sealed class Map_Generation_Engine
       tile_drawn,
       progress,
       unresolved_cells);
+    if (options.Enable_Visual_Rule_Refinement)
+    {
+      new Visual_Rule_Refiner(this._tileset_generation_data, this._terrain_tileset)
+        .refine(state, Map_Generation_Algorithm.Legacy, seed, tile_drawn, cancellation_token);
+    }
     return new Map_Generation_Result(
       unresolved,
       seed,
@@ -160,7 +166,8 @@ public sealed class Map_Generation_Engine
           seed,
           cancellation_token,
           tile_drawn,
-          progress);
+          progress,
+          options.Enable_Visual_Rule_Refinement);
     }
     validate_algorithm(options.Algorithm);
     this.resolve_terrain_incompatible_cells(state);
@@ -175,6 +182,11 @@ public sealed class Map_Generation_Engine
       tile_drawn,
       progress,
       unresolved_cells);
+    if (options.Enable_Visual_Rule_Refinement)
+    {
+      new Visual_Rule_Refiner(this._tileset_generation_data, this._terrain_tileset)
+        .refine(state, Map_Generation_Algorithm.Legacy, seed, tile_drawn, cancellation_token);
+    }
     return new Map_Generation_Result(
       unresolved,
       seed,

@@ -101,6 +101,24 @@ internal static class Common_Options
     };
   }
 
+  internal static Option<bool> visual_rule_refinement()
+  {
+    return new Option<bool>("--visual-rule-refinement")
+    {
+      Description = "Enable corpus-derived visual rule guidance and terrain-preserving post-solve harmony refinement.",
+      DefaultValueFactory = _ => false,
+    };
+  }
+
+  internal static Option<bool> no_visual_rule_refinement()
+  {
+    return new Option<bool>("--no-visual-rule-refinement")
+    {
+      Description = "Explicitly disable visual rule refinement, overriding an enabled JSON spec setting.",
+      DefaultValueFactory = _ => false,
+    };
+  }
+
   internal static Option<int> hybrid_initial_halo()
   {
     return new Option<int>("--hybrid-initial-halo")
