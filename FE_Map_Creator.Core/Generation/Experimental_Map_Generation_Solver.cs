@@ -14,11 +14,13 @@ internal sealed class Experimental_Map_Generation_Solver
 
   private readonly Data_Tileset _terrain_tileset;
   private readonly Experimental_Tile_Model _model;
+  private readonly Tileset_Generation_Data _generation_data;
 
   internal Experimental_Map_Generation_Solver(
     Tileset_Generation_Data generation_data,
     Data_Tileset terrain_tileset)
   {
+    this._generation_data = generation_data;
     this._terrain_tileset = terrain_tileset;
     this._model = new Experimental_Tile_Model(generation_data, terrain_tileset);
   }
@@ -34,7 +36,8 @@ internal sealed class Experimental_Map_Generation_Solver
     int seed,
     CancellationToken cancellation_token,
     Tile_Drawn_Callback tile_drawn,
-    IProgress<int> progress)
+    IProgress<int> progress,
+    bool enable_visual_rule_refinement = false)
   {
     Map_State working = clone_state(state);
     return this.solve_and_publish(
@@ -46,6 +49,7 @@ internal sealed class Experimental_Map_Generation_Solver
       nogood_limit,
       enable_conflict_learning,
       enable_branch_arc_consistency,
+      enable_visual_rule_refinement,
       seed,
       cancellation_token,
       tile_drawn,
@@ -64,7 +68,8 @@ internal sealed class Experimental_Map_Generation_Solver
     int seed,
     CancellationToken cancellation_token,
     Tile_Drawn_Callback tile_drawn,
-    IProgress<int> progress)
+    IProgress<int> progress,
+    bool enable_visual_rule_refinement = false)
   {
     Map_State working = clone_state(state);
     this.resolve_terrain_incompatible_cells(working);
@@ -78,6 +83,7 @@ internal sealed class Experimental_Map_Generation_Solver
       nogood_limit,
       enable_conflict_learning,
       enable_branch_arc_consistency,
+      enable_visual_rule_refinement,
       seed,
       cancellation_token,
       tile_drawn,
@@ -93,11 +99,15 @@ internal sealed class Experimental_Map_Generation_Solver
     int nogood_limit,
     bool enable_conflict_learning,
     bool enable_branch_arc_consistency,
+    bool enable_visual_rule_refinement,
     int seed,
     CancellationToken cancellation_token,
     Tile_Drawn_Callback tile_drawn,
     IProgress<int> progress)
   {
+    Visual_Rule_Refiner refiner = enable_visual_rule_refinement
+      ? new Visual_Rule_Refiner(this._generation_data, this._terrain_tileset)
+      : null;
     List<Cell[]> components = collect_components(working, cancellation_token);
     long[] component_scores = this.calculate_component_scores(working, components);
     int remaining_budget = search_node_limit;
@@ -146,6 +156,7 @@ internal sealed class Experimental_Map_Generation_Solver
         Random restart_random = new Random(derive_seed(seed, component_index, restart));
         Search search = new Search(
           this._model,
+          this._refiner_or_null(refiner),
           working,
           component,
           depth,
@@ -186,6 +197,7 @@ internal sealed class Experimental_Map_Generation_Solver
       {
         Search search = new Search(
           this._model,
+          this._refiner_or_null(refiner),
           working,
           component,
           depth,
@@ -261,6 +273,16 @@ internal sealed class Experimental_Map_Generation_Solver
     bool search_budget_exhausted =
       component_results.Any(result => result.Search_Budget_Exhausted);
 
+    if (refiner != null)
+    {
+      refiner.refine(
+        working,
+        Map_Generation_Algorithm.Experimental_Constraint,
+        seed,
+        null,
+        cancellation_token);
+    }
+
     cancellation_token.ThrowIfCancellationRequested();
     for (int y = 0; y < destination.Height; ++y)
     {
@@ -285,6 +307,8 @@ internal sealed class Experimental_Map_Generation_Solver
       propagation_removal_count,
       component_results);
   }
+
+  private Visual_Rule_Refiner _refiner_or_null(Visual_Rule_Refiner refiner) => refiner;
 
   private static List<Cell[]> collect_components(
     Map_State state,
@@ -535,6 +559,7 @@ internal sealed class Experimental_Map_Generation_Solver
     private const int Unresolved = -1;
 
     private readonly Experimental_Tile_Model _model;
+    private readonly Visual_Rule_Refiner _refiner;
     private readonly Map_State _state;
     private readonly int _depth;
     private readonly int _search_node_limit;
@@ -569,6 +594,7 @@ internal sealed class Experimental_Map_Generation_Solver
 
     internal Search(
       Experimental_Tile_Model model,
+      Visual_Rule_Refiner refiner,
       Map_State state,
       Cell[] cells,
       int depth,
@@ -582,6 +608,7 @@ internal sealed class Experimental_Map_Generation_Solver
       IProgress<int> progress)
     {
       this._model = model;
+      this._refiner = refiner;
       this._state = state;
       this._depth = depth;
       this._search_node_limit = search_node_limit;
@@ -1290,9 +1317,50 @@ internal sealed class Experimental_Map_Generation_Solver
       double learned = 1.0 + Math.Log(1.0 + this.candidate_weight(variable, candidate));
       double flexibility = 1.0 + Math.Log(1.0 + support);
       int local_repetitions = this.local_repetition_count(variable, candidate);
-      double global_penalty = 1.0 + this._candidate_usage_counts[candidate];
-      double local_penalty = 1.0 + local_repetitions * 4.0;
-      return Math.Max(double.Epsilon, learned * flexibility / (global_penalty * local_penalty));
+      if (this._refiner == null)
+      {
+        double global_penalty = 1.0 + this._candidate_usage_counts[candidate];
+        double local_penalty = 1.0 + local_repetitions * 4.0;
+        return Math.Max(double.Epsilon, learned * flexibility / (global_penalty * local_penalty));
+      }
+
+      Cell cell = this._cells[variable];
+      short canonical = this._model.canonical_for_candidate(candidate);
+      short[] aliases = this._model.aliases_for_candidate(candidate);
+      double corpus_scale = Math.Max(1.0, Math.Log(2.0 + this._refiner.corpus_weight(canonical)) * 0.75);
+      double refined_global_penalty = 1.0 + this._candidate_usage_counts[candidate] / corpus_scale;
+      double refined_local_penalty = 1.0 + local_repetitions * 2.0;
+      double harmony = this._refiner.in_search_harmony_multiplier(
+        canonical,
+        cell,
+        this._state,
+        this.assigned_canonical_at);
+      if (this._refiner.is_unrequested_destructible_candidate(
+        aliases,
+        this._state.Terrain[cell.X, cell.Y],
+        this._state.Terrain_Groups))
+      {
+        harmony *= 0.0002;
+      }
+      return Math.Max(
+        double.Epsilon,
+        learned * flexibility * harmony / (refined_global_penalty * refined_local_penalty));
+    }
+
+    private short? assigned_canonical_at(int x, int y)
+    {
+      int nb_var = this.variable_at(x, y);
+      if (nb_var >= 0)
+      {
+        int assigned = this._assignments[nb_var];
+        return assigned >= 0 ? this._model.canonical_for_candidate(assigned) : null;
+      }
+      if (this._state.Drawn[x, y]
+        && this._model.try_candidate(this._state.Tiles[x, y], out int fixed_cand))
+      {
+        return this._model.canonical_for_candidate(fixed_cand);
+      }
+      return null;
     }
 
     private int local_repetition_count(int variable, int candidate)

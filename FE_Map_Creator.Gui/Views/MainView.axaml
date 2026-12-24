@@ -208,6 +208,8 @@
                       Content="Conflict learning" />
             <CheckBox x:Name="BranchConsistencyCheckBox"
                       Content="Branch arc consistency" />
+            <CheckBox x:Name="VisualRuleRefinementCheckBox"
+                      Content="Visual rule refinement" />
             <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
               <StackPanel>
                 <TextBlock Text="Hybrid initial halo" />

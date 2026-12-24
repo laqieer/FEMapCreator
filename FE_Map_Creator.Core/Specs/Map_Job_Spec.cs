@@ -45,6 +45,8 @@ public sealed class Map_Job_Spec
 
   public bool? ExperimentalEnableBranchArcConsistency { get; set; }
 
+  public bool? EnableVisualRuleRefinement { get; set; }
+
   public int? HybridInitialHalo { get; set; }
 
   public int? HybridMaxHalo { get; set; }

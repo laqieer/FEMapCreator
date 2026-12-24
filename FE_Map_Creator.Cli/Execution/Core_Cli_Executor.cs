@@ -505,6 +505,10 @@ internal sealed class Core_Cli_Executor : ICli_Executor
         request.Experimental_Enable_Branch_Arc_Consistency
           ?? spec?.ExperimentalEnableBranchArcConsistency
           ?? false,
+      Enable_Visual_Rule_Refinement =
+        request.Enable_Visual_Rule_Refinement
+          ?? spec?.EnableVisualRuleRefinement
+          ?? false,
       Hybrid_Initial_Halo = request.Hybrid_Initial_Halo ?? spec?.HybridInitialHalo ?? 1,
       Hybrid_Max_Halo = request.Hybrid_Max_Halo ?? spec?.HybridMaxHalo ?? 3,
       Depth = request.Depth ?? spec?.Depth ?? 1,
@@ -592,6 +596,10 @@ internal sealed class Core_Cli_Executor : ICli_Executor
       Experimental_Enable_Branch_Arc_Consistency =
         request.Experimental_Enable_Branch_Arc_Consistency
           ?? spec?.ExperimentalEnableBranchArcConsistency
+          ?? false,
+      Enable_Visual_Rule_Refinement =
+        request.Enable_Visual_Rule_Refinement
+          ?? spec?.EnableVisualRuleRefinement
           ?? false,
       Hybrid_Initial_Halo = request.Hybrid_Initial_Halo ?? spec?.HybridInitialHalo ?? 1,
       Hybrid_Max_Halo = request.Hybrid_Max_Halo ?? spec?.HybridMaxHalo ?? 3,
@@ -681,6 +689,8 @@ internal sealed class Core_Cli_Executor : ICli_Executor
         Experimental_Enable_Conflict_Learning = request.Experimental_Enable_Conflict_Learning,
         Experimental_Enable_Branch_Arc_Consistency =
           request.Experimental_Enable_Branch_Arc_Consistency,
+        Enable_Visual_Rule_Refinement =
+          request.Enable_Visual_Rule_Refinement,
         Hybrid_Initial_Halo = request.Hybrid_Initial_Halo,
         Hybrid_Max_Halo = request.Hybrid_Max_Halo,
         Depth = request.Depth,
@@ -767,6 +777,8 @@ internal sealed class Core_Cli_Executor : ICli_Executor
         Experimental_Enable_Conflict_Learning = request.Experimental_Enable_Conflict_Learning,
         Experimental_Enable_Branch_Arc_Consistency =
           request.Experimental_Enable_Branch_Arc_Consistency,
+        Enable_Visual_Rule_Refinement =
+          request.Enable_Visual_Rule_Refinement,
         Hybrid_Initial_Halo = request.Hybrid_Initial_Halo,
         Hybrid_Max_Halo = request.Hybrid_Max_Halo,
         Repair_Radius = request.Repair_Radius,

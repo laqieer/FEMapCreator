@@ -36,6 +36,10 @@ internal static class Generate_Command
     Option<bool> no_experimental_conflict_learning_option = Common_Options.no_experimental_conflict_learning();
     Option<bool> experimental_branch_arc_consistency_option =
       Common_Options.experimental_branch_arc_consistency();
+    Option<bool> visual_rule_refinement_option =
+      Common_Options.visual_rule_refinement();
+    Option<bool> no_visual_rule_refinement_option =
+      Common_Options.no_visual_rule_refinement();
     Option<int> hybrid_initial_halo_option = Common_Options.hybrid_initial_halo();
     Option<int> hybrid_max_halo_option = Common_Options.hybrid_max_halo();
     Option<int> depth_option = Common_Options.depth();
@@ -75,6 +79,8 @@ internal static class Generate_Command
       experimental_nogood_limit_option,
       no_experimental_conflict_learning_option,
       experimental_branch_arc_consistency_option,
+      visual_rule_refinement_option,
+      no_visual_rule_refinement_option,
       hybrid_initial_halo_option,
       hybrid_max_halo_option,
       depth_option,
@@ -120,6 +126,12 @@ internal static class Generate_Command
         result.AddError("--hybrid-max-halo must be at least --hybrid-initial-halo.");
       Cli_Validation.mutually_exclusive_flags(
         result, allow_incomplete, "--allow-incomplete", require_complete, "--require-complete");
+      Cli_Validation.mutually_exclusive_flags(
+        result,
+        result.GetValue(visual_rule_refinement_option),
+        "--visual-rule-refinement",
+        result.GetValue(no_visual_rule_refinement_option),
+        "--no-visual-rule-refinement");
 
       if (count.HasValue && string.IsNullOrWhiteSpace(output_dir))
         result.AddError("--output-dir is required when --count is used.");
@@ -159,6 +171,12 @@ internal static class Generate_Command
             : null,
         Experimental_Enable_Branch_Arc_Consistency =
           Cli_Binding.explicit_value_or_null(parse_result, experimental_branch_arc_consistency_option),
+        Enable_Visual_Rule_Refinement =
+          Cli_Binding.explicit_value_or_null(parse_result, visual_rule_refinement_option) is bool enable_visual
+            ? enable_visual
+            : Cli_Binding.explicit_value_or_null(parse_result, no_visual_rule_refinement_option) is bool disable_visual
+              ? !disable_visual
+              : null,
         Hybrid_Initial_Halo = Cli_Binding.explicit_value_or_null(parse_result, hybrid_initial_halo_option),
         Hybrid_Max_Halo = Cli_Binding.explicit_value_or_null(parse_result, hybrid_max_halo_option),
         Depth = Cli_Binding.explicit_value_or_null(parse_result, depth_option),

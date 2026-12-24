@@ -236,6 +236,52 @@ public sealed class CliIntegrationTests
   }
 
   [TestMethod]
+  public async Task VisualRuleRefinementHonorsCliSpecPrecedenceAndMutualExclusion()
+  {
+    using Cli_Temporary_Directory directory = new Cli_Temporary_Directory();
+    string off_out = directory.path("off.mar");
+    string cli_on_out = directory.path("cli_on.mar");
+    string spec_on_out = directory.path("spec_on.mar");
+    string cli_override_off_out = directory.path("cli_override_off.mar");
+    string spec_path = directory.path("visual_spec.json");
+
+    Map_Job_Spec spec = new Map_Job_Spec
+    {
+      Operation = "generate",
+      Tileset = "1800481a",
+      Width = 14,
+      Height = 10,
+      Seed = 7,
+      EnableVisualRuleRefinement = true,
+      Output = spec_on_out,
+    };
+    new Map_Job_Spec_Reader().write_job(spec_path, spec);
+
+    Cli_Process_Result off_res = await run_cli_async(
+      "generate", "--tileset", "1800481a", "--width", "14", "--height", "10", "--seed", "7", "--output", off_out);
+    Cli_Process_Result cli_on_res = await run_cli_async(
+      "generate", "--tileset", "1800481a", "--width", "14", "--height", "10", "--seed", "7",
+      "--visual-rule-refinement", "--output", cli_on_out);
+    Cli_Process_Result spec_on_res = await run_cli_async(
+      "generate", "--spec", spec_path);
+    Cli_Process_Result override_off_res = await run_cli_async(
+      "generate", "--spec", spec_path, "--no-visual-rule-refinement", "--output", cli_override_off_out);
+    Cli_Process_Result conflict_res = await run_cli_async(
+      "generate", "--tileset", "1800481a", "--width", "14", "--height", "10",
+      "--visual-rule-refinement", "--no-visual-rule-refinement", "--output", directory.path("bad.mar"));
+
+    assert_success(off_res);
+    assert_success(cli_on_res);
+    assert_success(spec_on_res);
+    assert_success(override_off_res);
+    Assert.AreNotEqual(0, conflict_res.Exit_Code);
+
+    CollectionAssert.AreEqual(File.ReadAllBytes(cli_on_out), File.ReadAllBytes(spec_on_out));
+    CollectionAssert.AreEqual(File.ReadAllBytes(off_out), File.ReadAllBytes(cli_override_off_out));
+    CollectionAssert.AreNotEqual(File.ReadAllBytes(off_out), File.ReadAllBytes(cli_on_out));
+  }
+
+  [TestMethod]
   public async Task ValidateCommandChecksGeneratedMapConstraints()
   {
     using Cli_Temporary_Directory directory = new Cli_Temporary_Directory();

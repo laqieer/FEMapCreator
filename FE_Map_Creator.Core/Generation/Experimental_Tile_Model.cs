@@ -142,6 +142,13 @@ internal sealed class Experimental_Tile_Model
 
   internal short priority(int candidate) => this._priorities[candidate];
 
+  internal short canonical_for_candidate(int candidate) => this._aliases_by_candidate[candidate].Contains(
+    this.canonicalize(this._aliases_by_candidate[candidate][0]))
+      ? this.canonicalize(this._aliases_by_candidate[candidate][0])
+      : this._aliases_by_candidate[candidate][0];
+
+  internal short[] aliases_for_candidate(int candidate) => this._aliases_by_candidate[candidate];
+
   internal bool try_candidate(int actual_tile, out int candidate)
   {
     if (actual_tile < short.MinValue || actual_tile > short.MaxValue)

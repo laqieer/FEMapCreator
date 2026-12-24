@@ -618,6 +618,7 @@ public partial class MainView : UserControl
       Experimental_Nogood_Limit = int_value(this.NogoodUpDown),
       Experimental_Enable_Conflict_Learning = this.ConflictLearningCheckBox.IsChecked == true,
       Experimental_Enable_Branch_Arc_Consistency = this.BranchConsistencyCheckBox.IsChecked == true,
+      Enable_Visual_Rule_Refinement = this.VisualRuleRefinementCheckBox.IsChecked == true,
       Hybrid_Initial_Halo = int_value(this.InitialHaloUpDown),
       Hybrid_Max_Halo = int_value(this.MaxHaloUpDown),
     };
@@ -636,6 +637,7 @@ public partial class MainView : UserControl
       Experimental_Nogood_Limit = int_value(this.NogoodUpDown),
       Experimental_Enable_Conflict_Learning = this.ConflictLearningCheckBox.IsChecked == true,
       Experimental_Enable_Branch_Arc_Consistency = this.BranchConsistencyCheckBox.IsChecked == true,
+      Enable_Visual_Rule_Refinement = this.VisualRuleRefinementCheckBox.IsChecked == true,
       Hybrid_Initial_Halo = int_value(this.InitialHaloUpDown),
       Hybrid_Max_Halo = int_value(this.MaxHaloUpDown),
     };

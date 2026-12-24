@@ -186,7 +186,10 @@ FE_Map_Creator.Cli.exe generate --width 30 --height 20 --tileset "FE6 - Fields -
 WinForms exposes mutually exclusive **Experimental Constraint Solver** and
 **Hybrid Legacy + Constraint Solver** menu toggles; experimental is checked by default.
 The separate, unchecked **Experimental Branch Arc Consistency** setting applies to both
-whole-map and hybrid regional complete searches.
+whole-map and hybrid regional complete searches. All front ends (Avalonia Desktop/Web GUI,
+CLI `--visual-rule-refinement` / `--no-visual-rule-refinement`, JSON `"enableVisualRuleRefinement"`,
+and WinForms **Visual Rule Refinement**) also expose an opt-in visual harmony mode
+(see [Visual Rule Refinement Paired Benchmark](docs/visual-rule-refinement-benchmark.md)).
 
 Generate from a template plus JSON masks that identify which template cells are initially drawn or locked:
 
@@ -287,6 +290,7 @@ own directory. When `operation` is present it must match the command (`edit`,
   "experimentalNogoodLimit": 4096,
   "experimentalEnableConflictLearning": true,
   "experimentalEnableBranchArcConsistency": false,
+  "enableVisualRuleRefinement": false,
   "hybridInitialHalo": 1,
   "hybridMaxHalo": 3,
   "seed": 42,
